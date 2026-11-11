@@ -267,6 +267,14 @@ This collection focuses particularly on methods to make MoE models more efficien
 
   - 摘要：本文介绍了 ReMoE，一种**完全可微分的混合专家（MoE）**架构，旨在提高大型语言模型的可扩展性和性能。ReMoE 用**ReLU（修正线性单元）路由**机制取代了传统的不可微的**TopK 路由**机制。这种改变允许进行连续平滑的训练，不像 TopK 路由那样离散。ReLU 充当门控器，独立控制每个专家的激活。为了管理稀疏性和计算成本，ReMoE 结合了**负载平衡的精细 L1 正则化**以及自适应系数来控制活跃专家的数量。与其他完全可微分的 MoE 方法（如 Soft MoE 和 SMEAR）不同，后者存在诸如破坏标记因果关系等问题，ReMoE 保持了标记因果关系，使其适用于自回归模型。在 LLaMA 架构上的实验结果表明，ReMoE 在不同的模型大小、专家数量和粒度级别上始终优于传统的 TopK 路由 MoE，在专家数量方面表现出优越的可扩展性。ReMoE 还显示出基于标记频率的有效专家分配和改进的**领域专业化**的证据。文章包含一个图，说明了 TopK 路由和 ReMoE 中的 ReLU 路由之间的计算流程差异，突出了后者的连续性。
 
+- Swimba: Switch Mamba Model Scales State Space Models
+  - Authors: Zhixu Du, Krishna Teja Chitty-Venkata, Murali Emani, et al.
+  - Link: https://arxiv.org/pdf/2603.06938
+  - Code: Not available
+  - Pub: NeurIPS 2026
+  - Summary: Distinguishes two MoE-SSM designs: MoE over separated SSMs, where compute grows with the number of experts, and MoE-parameterized SSMs, which mix experts in parameter space and keep one state trajectory. Swimba follows the second design: it replaces the Mamba-2 in-projection with routed expert projections, so the recurrence is evaluated once regardless of expert count and the existing SSD kernel is reused. Under matched FLOPs it reports slightly better average benchmark performance than the baseline, with a small slowdown in real-time latency and throughput.
+  - 摘要：本文区分了两种 MoE-SSM 设计：在多个独立 SSM 上做 MoE（计算量随专家数增长），以及参数化 MoE 的 SSM（在参数空间混合专家，只保留一条状态轨迹）。Swimba 采用后者：用带路由的专家投影替换 Mamba-2 的输入投影，使递推只计算一次且与专家数无关，并可直接复用现有 SSD 内核。在相同 FLOPs 下，其平均基准性能略优于基线，实时延迟和吞吐量略有下降。
+
 ## MoE Compression
 
 ### MoE Pruning
@@ -513,6 +521,22 @@ This collection focuses particularly on methods to make MoE models more efficien
   - Pub: DAC2024
   - Summary: This paper introduces Mixture of Near-Data Experts (MoNDE), a near-data processing (NDP) solution designed to improve the inference efficiency of Mixture-of-Experts (MoE) large language models (LLMs). MoE LLMs often suffer from excessive memory requirements, forcing costly parameter transfers between secondary memory (CPU or SSD) and the GPU. MoNDE addresses this by transferring only the "hot" experts (frequently used) to the GPU, while processing "cold" experts (infrequently used) within the host memory's MoNDE NDP units. This shifts the data movement from large expert parameter transfers to smaller activation transfers, significantly reducing communication overhead. MoNDE employs an "Activation Movement" paradigm, where instead of moving entire expert parameters, only the activations from the attention layers are transferred to the MoNDE units for computation. The results are then transferred back to the GPU. A novel GPU-MoNDE load-balancing scheme further enhances performance by concurrently executing expert computations on both the GPU and MoNDE, exploiting the skewed activation distribution inherent in MoE. Experimental results demonstrate that MoNDE outperforms existing parameter offloading frameworks by up to 7.5x and 3.7x for encoder and decoder operations respectively, with a reported area overhead of 3.0 mm² for the MoNDE NDP units. The key is leveraging the observation that many experts process few tokens, making activation transfer far more efficient than parameter transfer in these cases.
   - 摘要：本文介绍了混合近数据专家（MoNDE），这是一种近数据处理（NDP）解决方案，旨在提高混合专家（MoE）大型语言模型（LLM）的推理效率。MoE LLM 通常存在内存需求过大的问题，导致在辅助内存（CPU 或 SSD）和 GPU 之间进行代价高昂的参数传输。MoNDE 通过仅将“热门”专家（频繁使用）传输到 GPU 来解决这个问题，同时在主机内存的 MoNDE NDP 单元中处理“冷门”专家（不频繁使用）。这将数据移动从大型专家参数传输转移到较小的激活传输，从而显著减少了通信开销。MoNDE 采用“激活移动”范例，其中，它不移动整个专家参数，而只将来自注意力层的激活传输到 MoNDE 单元进行计算。然后将结果传输回 GPU。一种新颖的 GPU-MoNDE 负载平衡方案通过同时在 GPU 和 MoNDE 上执行专家计算来进一步提高性能，利用了 MoE 中固有的倾斜激活分布。实验结果表明，MoNDE 在编码器和解码器操作方面的性能分别比现有的参数卸载框架高出 7.5 倍和 3.7 倍，MoNDE NDP 单元的面积开销为 3.0 mm²。关键在于利用这样的观察结果：许多专家处理的标记数量很少，在这种情况下，激活传输比参数传输效率高得多。
+
+- SiDA: Sparsity-Inspired Data-Aware Serving for Efficient and Scalable Large Mixture-of-Experts Models
+  - Authors: Zhixu Du, Shiyu Li, Yuhao Wu, et al.
+  - Link: https://arxiv.org/pdf/2310.18859
+  - Code: https://github.com/timlee0212/SiDA-MoE
+  - Pub: MLSys 2024
+  - Summary: SiDA-MoE keeps only the experts predicted to be active in GPU memory and holds the rest in host main memory. An offline predictor (LSTM with sparse attention, trained by truncated distillation of router logits) predicts each token's experts at every MoE layer and runs in a thread concurrent with inference, so experts are loaded ahead of time. On Switch Transformers it reports up to 3.93x throughput, up to 72% latency reduction and up to 80% GPU memory saving, with down to 1% performance drop.
+  - 摘要：SiDA-MoE 只在 GPU 显存中保留预测会被激活的专家，其余专家放在主机内存中。一个离线训练的预测器（带稀疏注意力的 LSTM，通过截断的路由 logits 蒸馏训练）预测每个 token 在各 MoE 层使用的专家，并与推理并行运行，从而提前加载专家。在 Switch Transformers 上，吞吐量最高提升 3.93 倍，延迟最多降低 72%，GPU 显存最多节省 80%，性能下降最低约 1%。
+
+- MoE-GPS: Guidlines for Prediction Strategy for Dynamic Expert Duplication in MoE Load Balancing
+  - Authors: Haiyue Ma, Zhixu Du, Yiran Chen
+  - Link: https://arxiv.org/pdf/2506.07366
+  - Code: Not available
+  - Pub: NeurIPS 2025 Workshop on ML for Systems
+  - Summary: Studies how the prediction strategy, its accuracy and its overhead affect end-to-end latency when popular experts are dynamically duplicated across GPUs for MoE inference load balancing. It proposes Distribution-Only Prediction, which predicts only each expert's aggregate token share (an offline per-layer multinomial fit) and gives a 23% speedup over the best token-to-expert predictor at skewness 1.4 on Mixtral 8x7B. Token-to-expert prediction pays off mainly when communication dominates, for example over PCIe.
+  - 摘要：本文研究在多 GPU MoE 推理中动态复制热门专家以实现负载均衡时，预测策略、预测精度和预测开销如何影响端到端延迟。文章提出仅预测分布（Distribution-Only Prediction）：只预测每个专家的总体 token 占比（离线按层拟合多项分布），在 Mixtral 8x7B、偏斜度 1.4 的设置下比最优的 token 到专家预测器快 23%；token 到专家预测主要在通信占主导（如 PCIe）时更有利。
 
 ### Sparse Upcycling
 
