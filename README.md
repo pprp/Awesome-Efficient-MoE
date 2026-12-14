@@ -709,6 +709,7 @@ This collection focuses particularly on methods to make MoE models more efficien
 
 ## Open Source Projects
 
+- [Weights-As-Compute](https://github.com/adetion/Weights-As-Compute) - MoE expert paging testbed (bounded-RAM arena + SSD paging; 43×6=258 routed experts per token) with a JEDEC-calibrated DRAM/PIM simulator, pre-registered T1–T6 study, and a replaceable GEMV seam for near-memory hardware. Results are labeled MODEL_ONLY / SIMULATED / DESIGNED; full-scale real-checkpoint runs are pending.
 - [Genesis 2](https://github.com/larionovavi-stack/genesis2-cascade-moe) - Cascade MoE with shared neuron pool — experts are routes through shared neurons (bytes, not megabytes). No router network needed. CPU-only, 18ms inference, 10,800 experts in 3.5GB. Patent pending.
 
 
